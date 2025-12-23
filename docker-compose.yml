@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  auctionsDB:
+    image: mongo:latest
+    container_name: auctionsDB
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_storage:/data/db  # Alterado de ./mongo_data para volume nomeado
+
+volumes:
+  mongo_storage: # O Docker criará este volume internamente no Linux
