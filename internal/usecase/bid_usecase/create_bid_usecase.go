@@ -2,6 +2,7 @@ package bid_usecase
 
 import (
 	"context"
+	"github/MatheusRGPereira/fullcycle-auction-go/configuration/logger"
 	"github/MatheusRGPereira/fullcycle-auction-go/internal/entity/bid_entity"
 	"github/MatheusRGPereira/fullcycle-auction-go/internal/internal_error"
 	"os"
@@ -24,22 +25,28 @@ type BidOutputDTO struct {
 }
 
 type BidUseCase struct {
-	BidRepository bid_entity.BidEntityRepository
-
+	BidRepository       bid_entity.BidEntityRepository
 	timer               *time.Timer
 	maxBatchSize        int
 	batchInsertInterval time.Duration
+	bidChannel          chan bid_entity.Bid
 }
 
 func NewBidUseCase(b bid_entity.BidEntityRepository) *BidUseCase {
 	maxSizeInterval := getMaxBatchSizeInterval()
-	return &BidUseCase{
+	maxBatchSize := getMaxBatchSize()
+	bidUseCase := &BidUseCase{
 		BidRepository:       b,
-		maxBatchSize:        getMaxBatchSize(),
+		maxBatchSize:        maxBatchSize,
 		batchInsertInterval: maxSizeInterval,
 		timer:               time.NewTimer(maxSizeInterval),
+		bidChannel:          make(chan bid_entity.Bid, maxBatchSize),
 	}
+	bidUseCase.triggerCreateRoutine(context.Background())
+	return bidUseCase
 }
+
+var bidBatch []bid_entity.Bid
 
 type BidUseCaseInterface interface {
 	CreateBid(ctx context.Context, input BidInputDTO) *internal_error.InternalError
@@ -47,13 +54,52 @@ type BidUseCaseInterface interface {
 	FindByAuctionId(ctx context.Context, auctionId string) ([]BidOutputDTO, *internal_error.InternalError)
 }
 
+func (b BidUseCase) triggerCreateRoutine(ctx context.Context) {
+	go func() {
+		defer close(b.bidChannel)
+
+		for {
+			select {
+			case bidEntity, ok := <-b.bidChannel:
+				if !ok {
+					if len(bidBatch) > 0 {
+						if err := b.BidRepository.CreateBid(ctx, bidBatch); err != nil {
+							logger.Error("Failed to insert bid batch:", err)
+						}
+					}
+					return
+				}
+
+				bidBatch = append(bidBatch, bidEntity)
+				if len(bidBatch) >= b.maxBatchSize {
+					if err := b.BidRepository.CreateBid(ctx, bidBatch); err != nil {
+						logger.Error("error trying to process bid batch:", err)
+					}
+
+					bidBatch = nil
+					b.timer.Reset(b.batchInsertInterval)
+				}
+
+			case <-b.timer.C:
+				if len(bidBatch) > 0 {
+					if err := b.BidRepository.CreateBid(ctx, bidBatch); err != nil {
+						logger.Error("Failed to insert bid batch:", err)
+					}
+					bidBatch = nil
+				}
+			}
+		}
+	}()
+}
+
 func (b BidUseCase) CreateBid(ctx context.Context, input BidInputDTO) *internal_error.InternalError {
 
-	bidChannel := make(chan bid_entity.Bid, b.maxBatchSize)
+	bidEntity, err := bid_entity.CreateBid(input.UserID, input.AuctionID, input.Amount)
+	if err != nil {
+		return err
+	}
 
-	go func() {
-		defer close(bidChannel)
-	}()
+	b.bidChannel <- *bidEntity
 
 	return nil
 }

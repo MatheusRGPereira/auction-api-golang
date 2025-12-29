@@ -1,6 +1,9 @@
 package rest_err
 
-import "net/http"
+import (
+	"github/MatheusRGPereira/fullcycle-auction-go/internal/internal_error"
+	"net/http"
+)
 
 type RestErr struct {
 	Message string   `json:"message"`
@@ -18,12 +21,24 @@ func (r *RestErr) Error() string {
 	return r.Message
 }
 
-func NewBadRequestError(message string) *RestErr {
+func ConvertError(internalError *internal_error.InternalError) *RestErr {
+	switch internalError.Err {
+	case "bad_request":
+		return NewBadRequestError(internalError.Error())
+	case "not_found":
+		return NewNotFoundError(internalError.Error())
+	default:
+		return NewInternalError(internalError.Error())
+	}
+
+}
+
+func NewBadRequestError(message string, causes ...Causes) *RestErr {
 	return &RestErr{
 		Message: message,
 		Err:     "bad_request",
 		Code:    http.StatusBadRequest,
-		Causes:  nil,
+		Causes:  causes,
 	}
 }
 
