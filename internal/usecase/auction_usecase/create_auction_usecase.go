@@ -31,6 +31,24 @@ type WinningInfoOutputDTo struct {
 	Bid     *bid_usecase.BidOutputDTO `json:"bid,omitempty"`
 }
 
+type AuctionUseCaseInterface interface {
+	CreateAuction(
+		ctx context.Context,
+		auctionInput AuctionInputDTO) *internal_error.InternalError
+
+	FindAuctionByID(
+		ctx context.Context, id string) (*AuctionOutputDTO, *internal_error.InternalError)
+
+	FindAuctions(
+		ctx context.Context,
+		status AuctionStatus,
+		category, productName string) ([]AuctionOutputDTO, *internal_error.InternalError)
+
+	FindWinningBidAuctionId(
+		ctx context.Context,
+		auctionId string) (*WinningInfoOutputDTo, *internal_error.InternalError)
+}
+
 type ProductCondition int64
 type AuctionStatus int64
 
@@ -39,10 +57,13 @@ type AuctionUseCase struct {
 	bidRepositoryInterface     bid_entity.BidEntityRepository
 }
 
-type AuctionUseCaseInterface interface {
-	CreateAuction(input AuctionInputDTO) (*AuctionOutputDTO, error)
-	FindAuctionById(ctx context.Context, auctionID string) (*AuctionOutputDTO, *internal_error.InternalError)
-	FindAuctions(ctx context.Context, status AuctionStatus, category, productName string) *internal_error.InternalError
+func NewAuctionUseCase(
+	auctionRepositoryInterface auction_entity.AuctionRepositoryInterface,
+	bidRepositoryInterface bid_entity.BidEntityRepository) AuctionUseCaseInterface {
+	return &AuctionUseCase{
+		auctionRepositoryInterface: auctionRepositoryInterface,
+		bidRepositoryInterface:     bidRepositoryInterface,
+	}
 }
 
 func (a *AuctionUseCase) CreateAuction(ctx context.Context, input AuctionInputDTO) *internal_error.InternalError {

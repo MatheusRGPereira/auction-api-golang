@@ -6,6 +6,12 @@ import (
 	"github/MatheusRGPereira/fullcycle-auction-go/internal/internal_error"
 )
 
+func NewUserUseCase(userRepo user_entity.UserRepositoryinterface) *UserUseCase {
+	return &UserUseCase{
+		UserRepository: userRepo,
+	}
+}
+
 type UserUseCase struct {
 	UserRepository user_entity.UserRepositoryinterface
 }

@@ -50,7 +50,7 @@ var bidBatch []bid_entity.Bid
 
 type BidUseCaseInterface interface {
 	CreateBid(ctx context.Context, input BidInputDTO) *internal_error.InternalError
-	FindWinningBidAuctionId(ctx context.Context, auctionId string) (*BidOutputDTO, *internal_error.InternalError)
+	FindWinningBidByAuctionID(ctx context.Context, auctionID string) (*BidOutputDTO, *internal_error.InternalError)
 	FindByAuctionId(ctx context.Context, auctionId string) ([]BidOutputDTO, *internal_error.InternalError)
 }
 

@@ -9,17 +9,17 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type bidController struct {
+type BidController struct {
 	bidUseCase bid_usecase.BidUseCaseInterface
 }
 
-func NewBidController(bidUse bid_usecase.BidUseCaseInterface) *bidController {
-	return &bidController{
-		bidUseCase: bidUse,
+func NewBidController(bidUseCase bid_usecase.BidUseCaseInterface) *BidController {
+	return &BidController{
+		bidUseCase: bidUseCase,
 	}
 }
 
-func (b *bidController) CreateBid(c *gin.Context) {
+func (b *BidController) CreateBid(c *gin.Context) {
 	var bidInputDto bid_usecase.BidInputDTO
 
 	if err := c.ShouldBindJSON(&bidInputDto); err != nil {

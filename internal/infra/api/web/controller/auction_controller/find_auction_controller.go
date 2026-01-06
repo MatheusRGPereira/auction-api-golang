@@ -11,7 +11,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func (a *auctionController) FindAuctionById(c *gin.Context) {
+func (a *AuctionController) FindAuctionById(c *gin.Context) {
 
 	auctionId := c.Param("auction_id")
 
@@ -25,7 +25,7 @@ func (a *auctionController) FindAuctionById(c *gin.Context) {
 		return
 	}
 
-	auctionData, err := a.auctionUseCase.FindAuctionById(context.Background(), auctionId)
+	auctionData, err := a.auctionUseCase.FindAuctionByID(context.Background(), auctionId)
 	if err != nil {
 		restErr := rest_err.ConvertError(err)
 		c.JSON(restErr.Code, restErr)
@@ -35,7 +35,7 @@ func (a *auctionController) FindAuctionById(c *gin.Context) {
 
 }
 
-func (a *auctionController) FindAuctions(c *gin.Context) {
+func (a *AuctionController) FindAuctions(c *gin.Context) {
 	status := c.Param("status")
 	category := c.Param("category")
 	productName := c.Param("product_name")
@@ -58,7 +58,7 @@ func (a *auctionController) FindAuctions(c *gin.Context) {
 
 }
 
-func (a *auctionController) FindWinningBidByAuctionId(c *gin.Context) {
+func (a *AuctionController) FindWinningBidByAuctionID(c *gin.Context) {
 
 	auctionId := c.Param("auction_id")
 

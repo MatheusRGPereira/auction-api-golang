@@ -7,17 +7,17 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type auctionController struct {
-	auctionUseCase auction_usecase.AuctionUseCase
+type AuctionController struct {
+	auctionUseCase auction_usecase.AuctionUseCaseInterface
 }
 
-func NewAuctionController(auctionUse auction_usecase.AuctionUseCase) *auctionController {
-	return &auctionController{
+func NewAuctionController(auctionUse auction_usecase.AuctionUseCaseInterface) *AuctionController {
+	return &AuctionController{
 		auctionUseCase: auctionUse,
 	}
 }
 
-func (a *auctionController) CreateAuction(c *gin.Context) {
+func (a *AuctionController) CreateAuction(c *gin.Context) {
 	var auctionInputDto auction_usecase.AuctionInputDTO
 
 	if err := c.ShouldBindJSON(&auctionInputDto); err != nil {

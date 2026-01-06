@@ -46,6 +46,6 @@ func (b *Bid) Validate() *internal_error.InternalError {
 
 type BidEntityRepository interface {
 	CreateBid(ctx context.Context, bidEntities []Bid) *internal_error.InternalError
-	FindByAuctionId(ctx context.Context, auctionId string) ([]Bid, *internal_error.InternalError)
-	FindWinningBidAuctionId(ctx context.Context, auctionId string) (*Bid, *internal_error.InternalError)
+	FindBidByAuctionID(ctx context.Context, auctionID string) ([]Bid, *internal_error.InternalError)
+	FindWinningBidByAuctionID(ctx context.Context, auctionID string) (*Bid, *internal_error.InternalError)
 }

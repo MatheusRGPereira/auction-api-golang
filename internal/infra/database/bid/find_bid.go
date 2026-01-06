@@ -10,7 +10,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func (bd *BidRepository) FindBidByAuctionId(
+func (bd *BidRepository) FindBidByAuctionID(
 	ctx context.Context,
 	auctionID string,
 ) ([]bid_entity.Bid, *internal_error.InternalError) {
@@ -43,7 +43,7 @@ func (bd *BidRepository) FindBidByAuctionId(
 	return bidEntities, nil
 }
 
-func (bd *BidRepository) FindWinningBidByAuctionId(
+func (bd *BidRepository) FindWinningBidByAuctionID(
 	ctx context.Context, auctionID string,
 ) (*bid_entity.Bid, *internal_error.InternalError) {
 
